@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint AND frontier of Keccak chi and its transpose: row and column chi cost 50 gates per slice, no sharing (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored to pinned EthLib EthLib.Cryptography.Hash.Keccak chi/State.bit/bitIndex (the row map cOf is bit-for-bit EthLib chi at every bitIndex x y z), the exact unrestricted XOR-AND complexity of computing Keccak chi and its transpose jointly. For n Keccak slices (n = 64 for a full Keccak-f[1600] layer) and every budget m, a circuit whose gates are ANDs of wires in the XOR-span of the affine wires and strictly earlier gates (XOR, NOT, constants, fanout, arbitrary depth and sharing free) computes every row-chi bit s[x,y] xor ((not s[x+1,y]) and s[x+2,y]) and every column-chi bit s[x,y] xor ((not s[x,y+1]) and s[x,y+2]) of all n slices if and only if 50*n <= m. For the full layer the joint cost is exactly 3,200 AND gates, twice the standard 1,600-gate chi layer: transposing the slice buys no sharing, the column-chi corrections are a full second layer. Lower bound by separating all 50*n polar forms: row direction pairs lie in one row at adjacent columns and kill every column-chi polar form, column pairs symmetrically kill every row-chi form; upper bound by the explicit 50*n products.",
+  "novelty": "First transpose-chi joint AND frontier in this track (three-gate check 2026-12-22: no transpose-chi or row-and-column-chi result among 637 credited slugs, bricks, or PR titles; 'transpose chi AND' search returns 0). The new step is the cross-killing separation: a row pair (x+1,y),(x+2,y) is invisible to every column-chi polar form because column corrections need both directions in one column, and symmetrically for column pairs, so the 25 row and 25 column corrections per slice are fully independent despite sharing every input bit. This is not a joint-chi 15n family (no second state, no XOR readout, no combiner/feedback/meet), not a capacity/RMFE statement, and not the complete-mapping classification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-xor-triangle-exact-and.json",
+      "relationship": "Credited XOR-triangle chi(x), chi(y), chi(x xor y) at exactly 15*n over n rows. Three states and an XOR readout; here one slice, row chi plus transposed (column) chi at 50 per slice, with cross-killing row/column separation instead of cross-state pairs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-joint-forward-inverse-exact-ten-per-row.json",
+      "relationship": "Credited joint forward/inverse chi on one row at 10 per row. Inverse family along the same row; here the second family is chi along columns of the same slice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/annex-c-shared-theta-transpose.json",
+      "relationship": "Credited shared theta-transpose annex result. Theta is linear and its transpose shares structure; here the nonlinear chi transpose is shown to share nothing, costing a full second layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1966",
+      "relationship": "Open joint depth-one AND frontier of chi and chi after pi at 3,200 gates. Pi permutes lanes of the standard layer; here the second family is chi applied along columns (transpose), a different output family with row/column cross-killing separation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1712",
+      "relationship": "Open parity-plane chi joint AND frontier at 1,920 jointly with standard chi. Parity-plane readouts, not the full column-chi layer at 3,200."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi-layer multiplicative complexity: exact joint AND frontiers for chi and its transpose (row/column) on Keccak slices",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary (chi step, 1600-bit state)",
+        "relationship": "Defines the Keccak chi step whose transpose is priced here. No row/column joint AND complexity result is stated there.",
+        "priority_evidence": "Specification defines chi only; no transpose joint complexity result.",
+        "authors": [
+          "Keccak team"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-gate check 2026-12-22: canonical credited submissions 637 slugs (no transpose-chi/row-column-chi), bricks titles (only column-parity of chi, a readout), PR title searches 'transpose chi AND' 0 hits and monomial/joint-product families distinguished in prior_art. Title/slug/index level search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-column-transpose-joint-exact-and.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-row-column-transpose-joint-exact-and.json --lean. Imports EthLib.Cryptography.Hash.Keccak.State (pinned EthLib 212d502f chi/State.bit/bitIndex), Mathlib.Tactic.FinCases, Mathlib.Data.Fintype.Basic. Locally verified lean --trust=0 exit 0 with imports prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the transpose-chi target after the three-gate duplicate check, found the row/column cross-killing polar separation, wrote and locally verified the Lean proof anchored to pinned EthLib chi."
+  },
+  "limitations": "Exact gate count in the unrestricted XOR-AND model for row+column chi on n slices (3,200 at n = 64); does not bound 24-round Keccak-f[1600], depth-restricted or lookup/R1CS/GKR arithmetizations, masking, or hardware cost. Column chi is chi of the transposed slice read back, not a standard Keccak step."
+}
