@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint AND frontier of EthLib Keccak chi-after-pi-rho and chi-after-rho-pi: 3200 gates, rho/pi order cannot share at arbitrary depth (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak chi, pi, rho, RHO, State.bit and bitIndex, the exact unrestricted XOR-AND complexity of computing the two fused-permutation nonlinear layers chi-after-pi-rho (chi (pi (rho A)), the order a Keccak round applies rho then pi before chi) and chi-after-rho-pi (chi (rho (pi A)), the reversed order) jointly on one Keccak-f[1600] state. The root theorem states bit-for-bit that Qa z x y is the (x,y,z) bit of EthLib chi (pi (rho A)) and Qb z x y is the (x,y,z) bit of EthLib chi (rho (pi A)), with rho offsets read from the pinned RHO table. For every budget m, a circuit whose gates are ANDs of wires in the XOR-span of the affine wires and strictly earlier gates (XOR, NOT, constants, fanout, arbitrary depth and sharing free) computes all 1600 chi-after-pi-rho bits and all 1600 chi-after-rho-pi bits if and only if 3200 <= m. Reversing the rho/pi order buys no AND sharing at all: the joint cost is exactly two full 1600-gate chi layers. Lower bound by separating all 3200 polar forms: both families' monomial pairs live on the same lane pair ((x+1+3y,x+1),(x+2+3y,x+2)), but pi-rho shifts the slices by the operand lanes' own RHO offsets off(x+1+3y,x+1), off(x+2+3y,x+2) while rho-pi shifts by the output row's offsets off(x+1,y), off(x+2,y), and for every (x,y) the two shift differences off(x+1+3y,x+1)-off(x+1,y) and off(x+2+3y,x+2)-off(x+2,y) differ mod 64 (checked over the 25 (x,y) pairs against the pinned RHO table), so no monomial pair of one family equals or swaps to a pair of the other and within each family the pair determines the output; upper bound by the explicit 3200 products.",
+  "novelty": "First joint chi-after-pi-rho + chi-after-rho-pi AND frontier in this track (three-gate check 2026-12-24: 790 credited slugs contain no pi-rho-vs-rho-pi joint result -- pi-rho 0, commutator 0, reverse-order 0, rho-pi only the pi-theta-iota-rho-pi coincidence, rho-pi-orbit-chi and rho-pi lane-bank cards; bricks index generated 2026-12-24T07:00Z, 5053 bricks, returns 0 for 'chi-after-pi-rho and chi-after-rho-pi', 'pi-rho and rho-pi' and 'chi after rho-pi'; open+closed PR title searches for 'chi-after-pi-rho'/'chi-after-rho-pi' return only chi+chi-after-pi-rho (#2559/#2516) and our own chi-after-pi+chi-after-rho #4012, and 'pi-rho and rho-pi' returns only rho/pi order and commutation classification PRs, no joint AND pair). The new step is the same-lane-pair slice-shift separation: the two orders place chi's operands on identical lanes and differ only in which RHO offsets shift the slices, and the pinned table's shift differences never collide, so order reversal is exactly as expensive as two independent chi layers. This is not a synthetic chi variant, correction or parameter family: both families are the pinned EthLib rho and pi step mappings composed in the two orders with the pinned chi -- pi-after-rho is the round's own fused permutation (lambda without theta), and the reversed order is the natural fused-implementation alternative whose sharing this prices exactly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2559",
+      "relationship": "Joint AND frontier of chi and chi after pi-rho at 3200 gates. Plain chi plus the fused pi-rho layer; here the fused pi-rho layer against the reversed fused rho-pi layer, neither family plain chi, separated by same-lane slice-shift differences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4012",
+      "relationship": "Our open joint AND frontier of chi-after-pi and chi-after-rho (unfused single step mappings, diagonal vs skew). Here both step mappings are fused in the two orders before chi; the monomial lane pairs coincide and separation is purely in the RHO slice shifts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1442",
+      "relationship": "Rho-pi orbit chi AND frontier, 1536 alone and 3136 jointly with standard chi, along the rho-pi trajectory. Orbit readout against plain chi; here the two one-shot fused orders chi-after-pi-rho and chi-after-rho-pi jointly at exactly 3200."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2473",
+      "relationship": "Rho-pi commutation classification: rho and pi commute on a state iff every lane has its table period. State-level commutation; here the circuit-level price of the two orders after chi, exact joint AND count with no sharing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-rho-pi-orbit-chi-exact-and-frontier.json",
+      "relationship": "Credited rho-pi orbit chi AND frontier along the rho-pi trajectory. Here no orbit/trajectory: the two fused orders on one state, joint exact iff 3200."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-pi-theta-iota-rho-pi-coincidence-exact-17.json",
+      "relationship": "Credited pi-theta-iota-rho-pi coincidence card. A coincidence classification of composed step mappings; here multiplicative complexity of chi after the two rho/pi orders."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi-layer multiplicative complexity: exact joint AND frontier for chi composed with the fused rho/pi permutations in both orders",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary (theta, rho, pi, chi step mappings, 1600-bit state)",
+        "relationship": "Defines the rho, pi and chi step mappings whose two fused orders are priced here; a round applies rho then pi then chi. No joint AND complexity result for the two orders is stated there.",
+        "priority_evidence": "Specification defines the step mappings and round order only; no joint complexity result.",
+        "authors": [
+          "Keccak team"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-gate check 2026-12-24: canonical credited submissions 790 slugs (pi-rho 0, commutator 0, reverse-order 0, rho-pi only pi-theta-iota-rho-pi coincidence / rho-pi-orbit-chi / rho-pi lane-bank), bricks index generated 2026-12-24T07:00Z with 5053 bricks ('chi-after-pi-rho and chi-after-rho-pi', 'pi-rho and rho-pi', 'chi after rho-pi' all 0), open+closed PR title searches ('chi-after-pi-rho'/'chi-after-rho-pi' only #2559/#2516 chi+chi-after-pi-rho and own #4012 chi-after-pi+chi-after-rho; 'pi-rho and rho-pi' only #2477 rho/pi orders and #2473/#2457/#2227 commutation classification; 'rho-pi joint' only #1442 orbit), all distinguished in prior_art. Title/slug/index level search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-pi-rho-vs-rho-pi-order-joint-exact-and.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-pi-rho-vs-rho-pi-order-joint-exact-and.json --lean. Imports EthLib.Cryptography.Hash.Keccak.State (pinned EthLib 212d502f chi/pi/rho/RHO/State.bit/bitIndex), Mathlib.Tactic.FinCases, Mathlib.Data.Fintype.Basic. Locally verified lean --trust=0 exit 0 with imports prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end; no simp/unfold of upstream match definitions (per-literal rfl getD helpers)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the chi-after-pi-rho + chi-after-rho-pi order target after the three-gate duplicate check, found the same-lane-pair slice-shift separation over the pinned RHO table, wrote and locally verified the Lean proof anchored to pinned EthLib chi/pi/rho/RHO."
+  },
+  "limitations": "Exact gate count in the unrestricted XOR-AND model for the two fused-order layers chi-after-pi-rho and chi-after-rho-pi on one state; does not bound full rounds with theta/iota, 24-round Keccak-f[1600], depth-restricted or lookup/R1CS/GKR arithmetizations, masking, or hardware cost."
+}
