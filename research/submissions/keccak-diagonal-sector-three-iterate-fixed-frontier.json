@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact diagonal-sector chi-theta iterate fixed frontier of EthLib Keccak: iterates one and three fix only constants, iterate two does not (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak theta, chi, State.bit and bitIndex, the exact fixed-point frontier of the chi-after-theta map on the diagonal sector. A state is diagonal when its bit at lane (x,y), slice z equals f(x+y,z) for a profile f on Fin 5 x Fin 64. (1) One chi-theta step preserves the sector with the explicit profile update stepF: the theta column parity is the profile parity par f(-,z) at every column, so the correction is par f(-,z) xor par f(-,z-1), and chi then applies the five-bit row map rc to the corrected profile row. (2) A diagonal state fixed by one chi-theta step, and likewise a diagonal state fixed by three chi-theta steps, has constant profile: the only fixed profiles are the two constant profiles. For three steps the mechanism is exact: writing c_j(z) for the parity of the j-th iterate profile row at slice z, each slice either is constant with all parities equal, or (c_0(z),c_1(z),c_2(z)) is the cyclic rotation of (c_2(z-1),c_0(z-1),c_1(z-1)) with not all parities equal; rotating around the 64-slice cycle would give a parity triple equal to its own rotation after 64 steps, impossible since 64 is not divisible by 3 unless all parities agree, and then every slice is constant with the same value. (3) The bound is sharp in the iterate count: two chi-theta steps do fix a nonconstant diagonal state, namely the profile f(s,z)=1 iff s is not 4, whose first iterate has profile 1 iff s is in {0,1,2} and whose second iterate returns to f, while one step moves it. So on the diagonal sector the fixed profiles of iterates one and three are exactly the constants, and iterate two is the exact exception.",
+  "novelty": "Exact one/three-versus-two iterate fixed-point dichotomy for chi-after-theta on the diagonal (x+y) sector, with the parity-rotation mechanism around the 64-slice cycle (duplicate check 2026-12-25: canonical credited 883 submission slugs contain no diagonal-sector, diagonal-chi, chi-theta-diagonal, linear-form-sector or direction-sector slug; repo code search for diagonal_sector, chi_theta_diagonal and the slug all 0; local bricks titles contain no diagonal-sector result; open+closed PR title searches for diagonal sector chi theta fixed, linear form sector chi theta iterate fixed and chi theta third iterate fixed diagonal return only the closed joint chi-and-lambda fixed-point frontier #3482, which fixes both maps separately on the whole state and states nothing about diagonal-sector iterates). Credited sector results concern theta period spectra on z-periodic sectors, chi-theta period on the row-constant sector, slice-period sectors and row-constant masks; none classifies fixed profiles of chi-theta iterates on the diagonal sector or the parity rotation that forces constancy at iterates one and three but not two.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3482",
+      "relationship": "Closed joint fixed-point frontier of chi and lambda: fixed by both iff constant state. Joint fixed points of two different maps on the whole state; here fixed points of iterates of the single composite chi-after-theta restricted to the diagonal sector, with the iterate-two exception."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4358",
+      "relationship": "Open theta period spectrum on z-periodic sectors and chi-theta period 64 on the row-constant sector. Periods on different sectors; here exact fixed profiles on the diagonal sector at iterates one and three versus two, by parity rotation around the slice cycle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-slice-period-sector-and-exact-frontier.json",
+      "relationship": "Credited slice-period sector frontier. Slice-constant dynamics; here the diagonal profile sector, which is not slice-constant, and its chi-theta iterate fixed classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-row-constant-mask-differential-linear-exact-frontier.json",
+      "relationship": "Credited row-constant mask differential-linear frontier. Row-constant sector masks; here diagonal-sector fixed profiles and the explicit period-two profile."
+    }
+  ],
+  "research_direction": "Keccak chi-theta dynamics on the diagonal sector: exact fixed profiles of iterates one and three versus two",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard (theta and chi step mappings, Algorithms 1 and 4)",
+        "relationship": "Defines the theta column-parity correction and the chi row map whose composite, restricted to states depending only on x+y and z, is classified here.",
+        "priority_evidence": "Specification defines the step mappings only; no diagonal-sector iterate fixed classification.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-25: canonical credited 883 slugs (no diagonal-sector/chi-theta-diagonal/linear-form-sector), repo code search diagonal_sector/chi_theta_diagonal/slug 0, local bricks titles no diagonal-sector hit, PR title searches nearest #3482 distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-diagonal-sector-three-iterate-fixed-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-diagonal-sector-three-iterate-fixed-frontier.json --lean. Imports EthLib.Cryptography.Hash.Keccak.State (pinned EthLib 212d502f theta/chi/State.bit/bitIndex), Mathlib.Tactic.FinCases, Mathlib.Tactic.IntervalCases, Mathlib.Tactic.Ring, Mathlib.Algebra.Group.Basic, Mathlib.Data.Fintype.Basic, Mathlib.Data.Fintype.Pi. Locally verified lean --trust=0 exit 0 with imports prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the diagonal-sector chi-theta iterate target after the duplicate check, proved sector preservation with the explicit profile update, the constant-only fixed classification at iterates one and three via the parity-rotation argument around the 64-slice cycle, and the explicit nonconstant period-two profile, and locally verified the Lean proof anchored to pinned EthLib theta/chi/State.bit/bitIndex."
+  },
+  "limitations": "Diagonal-sector states only (bit depends on x+y and z): no statement about fixed points of full Keccak rounds with rho, pi and iota, about other sectors, or about iterate counts other than one, two and three; the period-two example is one explicit profile, not a classification of all period-two profiles."
+}
