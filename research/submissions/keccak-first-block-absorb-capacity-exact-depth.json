@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND-depth three of Keccak-256 capacity after three rounds from a first-block absorb state: secret rate block, zero capacity (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak round, State.bit and bitIndex, the exact multiplicative (XOR-AND) depth of the Keccak-256 capacity after three full Keccak-f[1600] rounds (rounds 0, 1, 2) from a first-block absorb state: the secret input is the 1088-bit rate block (lanes 0 to 16) absorbed into the zero state, so the 512-bit capacity (lanes 17 to 24) starts at zero. In the depth model Wd (depth 0: input coordinates and constants; XOR and fanout free at fixed depth; an AND gate raises depth by one), every capacity output bit oA z x y has depth at most three -- one AND layer per round, theta/rho/pi being linear and iota constant -- and depth two does not suffice for every capacity output: the lane-22 bit oA 50 2 4 is not in Wd 2. The lower bound is an eighth-derivative certificate: that bit has nonzero eighth finite derivative over eight explicit secret rate coordinates (kernel-checked evaluation through the pinned rounds), while every depth-two wire is a polynomial of degree at most four (proved by a monomial-list representation closed under XOR and AND), whose eighth derivative vanishes. The root theorem also states bit-for-bit that oS z x y (bt A) is the (x,y,z) bit of round 2 (round 1 (round 0 A)) for every state A, so the depth statement is about the pinned rounds themselves. A single absorbed rate block thus already contaminates the initially zero capacity to full AND-depth three within three rounds.",
+  "novelty": "First exact AND-depth result for the capacity after three rounds from a first-block absorb state (duplicate check 2026-12-25: canonical credited 862 submission slugs contain no first-block / absorb-capacity / capacity-contamination / secret-rate / capacity-exact-depth result -- nearest keccak-first-round-zero-capacity-exact-and-1600 (one round, depth-one AND count), keccak-three-round-rate-capacity-separable-rank-frontier (separable rank, full secret state), ethlib-keccak-absorbblocks-split-exact-frontier and keccak256-absorb-read-dependency-exact-frontier (absorb algebra/dependency, no depth), ethlib-keccak-three-round-depth-three-third-layer-exact-row (full secret state, row readout); GitHub code search in the track repo for 'first-block-absorb'/'capacity-contamination'/'first_block_absorb' 0; open+closed PR title searches: 'capacity contamination Keccak depth' 0, 'first block absorb capacity depth' nearest #4250 duplex retained capacity depth two under two secret absorb blocks (open), 'secret rate zero capacity three rounds' nearest #4263 known-rate sponge fork with secret capacity (open, the complementary restriction). Here the restriction is the point: secret rate block only, capacity initially zero, capacity readout only, three full rounds, exact depth three separated by an eighth-derivative certificate inside the secret rate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4263",
+      "relationship": "Exact AND-depth three of the capacity readout after three rounds on a known-rate sponge fork: rate known zero, capacity secret. The complementary restriction; here the rate block is secret, the capacity starts at zero (first-block absorb), and the certificate lies inside the secret rate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4250",
+      "relationship": "AND-depth exactly two for duplex retained capacity under two secret absorb blocks (open). Duplex overwrite/absorb dynamics at depth two; here a single first absorb block into the zero state followed by three pinned rounds, exact depth three."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-first-round-zero-capacity-exact-and-1600.json",
+      "relationship": "Credited one-round zero-capacity exact AND frontier 1600. One round and a gate count at depth one; here three full rounds and the exact depth (three, not two) of the capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2092",
+      "relationship": "Three pinned Keccak rounds need AND-depth three via a degree-five row-slice monomial, full 1600-bit secret state and full readout. Here only the 1088-bit rate block is secret and the capacity starts at zero, which a priori could lower the depth of the capacity readout; the eighth-derivative certificate lies inside the secret rate."
+    }
+  ],
+  "research_direction": "Keccak-256 first-block absorb: exact multiplicative AND-depth of the initially zero capacity after three rounds with a secret rate block",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary (theta, rho, pi, chi, iota step mappings, sponge rate/capacity)",
+        "relationship": "Defines the round step mappings and the sponge rate/capacity split (Keccak-256 rate 1088 bits, capacity 512 bits) and absorbing into the zero state. No AND-depth result for the capacity after three rounds from a first-block absorb state is stated there.",
+        "priority_evidence": "Specification defines the step mappings, sponge parameters and absorbing phase only; no complexity result.",
+        "authors": [
+          "Keccak team"
+        ]
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-25: canonical credited 862 slugs (no first-block/absorb-capacity/capacity-contamination result; nearest one-round zero-capacity 1600 and three-round separable-rank slugs), repo code search first-block-absorb/capacity-contamination 0, open+closed PR title searches ('capacity contamination Keccak depth' 0; nearest #4250/#4263/#2092 distinguished in prior_art). Witness found by bit-parallel eighth-derivative sampling over secret rate coordinates: eight rate coordinates whose derivative on the lane-22 capacity bit is nonzero, verified by direct evaluation through rounds 0, 1, 2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-first-block-absorb-capacity-exact-depth.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-first-block-absorb-capacity-exact-depth.json --lean. Imports EthLib.Cryptography.Hash.Keccak.State (pinned EthLib 212d502f round/State.bit/bitIndex), Mathlib.Tactic.FinCases, Mathlib.Data.Finset.Card, Mathlib.Data.Fintype.Basic. Locally verified lean --trust=0 exit 0 with imports prepended (about 60s, including the kernel-checked eighth-derivative evaluation); axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end; no simp/unfold of State.getD (gd0..gd24 rfl helpers)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the three-round first-block absorb capacity target after the duplicate check, found the eighth-derivative certificate inside the secret rate block by bit-parallel sampling, built the depth model and monomial-degree machinery, and wrote and locally verified the Lean proof anchored to pinned EthLib round."
+  },
+  "limitations": "Exact multiplicative depth in the unrestricted XOR-AND model for rounds 0, 1, 2 from a first-block absorb state (secret rate block, zero capacity), capacity readout only; does not bound AND gate count at depth three, other round windows or counts, nonzero initial capacity (affine shifts, expected same depth but not proved here), rate/digest readout, depth-restricted gate counts, or lookup/R1CS/GKR arithmetizations"
+}
