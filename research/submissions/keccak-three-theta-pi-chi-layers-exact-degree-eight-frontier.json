@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact algebraic degree eight of three consecutive EthLib Keccak theta-pi-chi layers, with row- and slice-parity mask bounds (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored bit-for-bit to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak theta, pi, chi, State.bit and bitIndex, that three consecutive theta-pi-chi layers chi(pi(theta(chi(pi(theta(chi(pi(theta A)))))))) on one Keccak-f[1600] state have exact algebraic degree eight. The root theorem states: (1) for every output bit (z,x,y), P 8 holds, where P d f means every finite difference of f in more than d directions vanishes identically, so every ninth directional derivative of every output bit is zero; (2) the same P 8 bound holds uniformly for every row parity rp (xor of the five bits in a row) and every slice parity sp (xor of all twenty-five bits in a slice) of the output; (3) sharpness: eight explicit coordinate directions (z,x,y) in {(62,0,3),(62,2,1),(63,0,0),(61,0,1),(63,1,2),(62,2,2),(63,3,2),(61,2,3)} have nonzero eighth finite difference of output bit (0,2,0) at the zero state; (4) the anchor equality identifying the abstract three-layer bit function F z x y with the pinned EthLib composition bit-for-bit. Hence the algebraic degree is exactly eight, not merely at most eight: theta diffusion composed with the pi lane permutation between chi layers does not collapse the degree doubling 1 to 2 to 4 to 8, and no XOR-AND circuit of multiplicative depth two computes output bit (0,2,0). The upper bound is a general finite-difference product lemma (P a f and P b g give P (a+b) for the AND) applied layer by layer, theta and pi contributing only XORs and lane permutation of previous-layer bits and chi one AND per output bit; the mask bounds are XORs of component bounds.",
+  "novelty": "First exact algebraic-degree frontier for the threefold theta-pi-chi layer composition itself in this track (duplicate check 2026-12-25: canonical credited 878 submission slugs contain no theta-pi-chi, theta-pi, mask-frontier, degree-eight-mask or slice-parity slug, the only pi-chi slug being keccak-ethlib-pi-chi-fixed-plane-frontier; repo code search for keccak-three-theta-pi-chi-layers and three_theta_pi_chi both 0; local bricks titles contain no theta-pi-chi result; open+closed PR title searches nearest #3890 three pi-separated chi layers without theta, #3764 degree-five frontier of three lambda-separated chi layers on a restricted lane set, #3768 three-round line-degree collapse for full rounds, #4312 three theta-chi layers without pi). Credited degree-eight results keccak-3round-all-masks-degree8 and keccak-exact-degree-depth-eight concern three full Keccak rounds including rho and iota; here the object is the theta-pi-chi skeleton inside every round, isolated with only theta/pi/chi anchors, with uniform row- and slice-parity mask degree bounds and an explicit eight-coordinate-direction sharpness witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3890",
+      "relationship": "Exact degree-eight frontier of three pi-separated chi layers chi(pi(chi(pi(chi A)))) for one output bit, without theta. Here theta diffusion is present in every layer, all 1600 output bits and row/slice parity masks are bounded, and the sharpness witness uses directions spread over four slices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4312",
+      "relationship": "Exact degree eight of three theta-chi layers without the pi lane permutation. Here pi is inserted between theta and chi in every layer, changing the diffusion pattern, and row/slice parity mask bounds are added."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3764",
+      "relationship": "Exact degree-five AND frontier of three lambda-separated chi layers on a restricted lane set. Lambda (pi-rho-theta) separation and a restricted lane set giving degree five; here theta-pi alone between chi layers, all output bits, exact degree eight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-3round-all-masks-degree8.json",
+      "relationship": "Credited degree-eight bound for three full Keccak-f[1600] rounds over all masks. Includes rho and iota; here the theta-pi-chi skeleton alone, showing degree doubling survives theta diffusion and pi permutation without rho rotations or round constants."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] theta-pi-chi layer iteration: exact algebraic degree and parity-mask finite-difference frontier of three consecutive layers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary (theta, rho, pi, chi, iota step mappings, 1600-bit state)",
+        "relationship": "Defines theta as the linear diffusion layer, pi as the lane permutation and chi as the only nonlinear step mapping of a Keccak round, so theta-pi-chi is the diffusion-permutation-nonlinearity skeleton repeated in every round. No algebraic-degree result for the layer iteration is stated there.",
+        "priority_evidence": "Specification defines the step mappings and round order only; no degree result.",
+        "authors": [
+          "Keccak team"
+        ]
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-25: canonical credited 878 slugs (no theta-pi-chi/theta-pi/mask-frontier/degree-eight-mask/slice-parity), repo code search keccak-three-theta-pi-chi-layers/three_theta_pi_chi 0, local bricks titles no theta-pi-chi hit, open+closed PR title searches nearest #3890/#4312/#3764/#3768 distinguished in prior_art. Sharpness witness found by evaluating eighth finite differences over coordinate directions in slices z in {0,61,62,63} and verified in Lean by decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-theta-pi-chi-layers-exact-degree-eight-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-theta-pi-chi-layers-exact-degree-eight-frontier.json --lean. Imports EthLib.Cryptography.Hash.Keccak.State (pinned EthLib 212d502f theta/pi/chi/State.bit/bitIndex), Mathlib.Tactic.FinCases, Mathlib.Data.Fintype.Basic, Mathlib.Data.Fintype.Pi. Locally verified lean --trust=0 exit 0 with imports prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end; no simp/unfold of State.getD (gd0..gd24 rfl helpers)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the threefold theta-pi-chi layer degree target after the duplicate check, proved the finite-difference product lemma and layer-by-layer degree doubling with row/slice parity mask bounds, found the eight-coordinate-direction sharpness witness, and wrote and locally verified the Lean proof anchored to pinned EthLib theta/pi/chi."
+  },
+  "limitations": "Exact algebraic degree of three theta-pi-chi layers only: rho and iota are absent, so this is not a statement about three full Keccak rounds, the 24-round permutation, sponge absorb/squeeze, or AND gate count; degree is characterized by vanishing/nonvanishing finite differences (P 8 plus an eighth-difference witness), mask bounds are upper bounds for row and slice parities, and the sharpness witness is for one output bit at the zero state"
+}
