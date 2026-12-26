@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact last-block fiber frontier of EthLib pad10*1 sponge absorption (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak Internal.absorbBlock, Internal.xorBlockByte, Internal.absorbBlocks and Internal.stateBeforeLastPermutation, the exact last-block fiber frontier of pad10*1 sponge absorption, with no hypotheses on rate or length. (1) Pad-byte involution: xorBlockByte rate (xorBlockByte rate S p b) p b = S for every rate, position p and byte b, and xorBlockByte rate S p b = xorBlockByte rate T p b if and only if S = T, so each pad10*1 byte XOR is a bijection on states. (2) Pad-byte composition at one position: xorBlockByte rate (xorBlockByte rate S p b) p c = xorBlockByte rate S p (b xor c); in particular when the two pad10*1 bits share the final byte they merge into the single byte 0x81 = 0x01 xor 0x80. (3) Last-block fiber under a shared prefix: for every permutation step f, rate, length len and readers read and read' that agree at every absorbed lane offset of the first len/rate whole blocks, the pre-final sponge states stateBeforeLastPermutation f rate len read and stateBeforeLastPermutation f rate len read' are equal if and only if read and read' agree at every absorbed lane offset of the last block, rate*(len/rate) + 8*i. So two same-length messages sharing their whole-block prefix reach the same state before the final Keccak-f call exactly when their last blocks agree on the rate lanes: no last-block difference is absorbed away, and none outside the rate lanes can matter. (4) Capacity invariance: every lane i with 8*i + 8 > rate (at rate 136 the 512-bit capacity lanes 17 to 24) has the same value in the pre-final state as after the whole blocks: the last block and both pad10*1 bytes touch only rate lanes, never the capacity.",
+  "novelty": "Exact last-block fiber, pad-byte involution/composition and capacity invariance of pinned EthLib pad10*1 sponge absorption (stateBeforeLastPermutation) in one anchored statement (duplicate check 2026-12-26: canonical credited 904 submission slugs contain no last-block-fiber, sponge-fiber, absorb-fiber, common-prefix, statebeforelast, xorblockbyte-compose, absorbblock-fiber or capacity-invariance slug, the only shared-prefix slug being the two-block shared-prefix digest circuit bound; local bricks titles contain no last-block/common-prefix absorb-fiber result; repo code search for the slug, absorbBlock_eq_iff, xorBlockByte_compose, stateBefore_fiber and stateBefore_capacity all 0; open+closed PR title searches for stateBeforeLastPermutation common prefix last block capacity and xorBlockByte involutive compose pad byte both 0). Nearest prior work is distinguished in prior_art: the credited absorb read-dependency frontier, the credited two-block shared-prefix digest circuit bound, and the pinned EthLib sponge definitions, none of which states the pre-final-state last-block fiber or capacity invariance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak256-absorb-read-dependency-exact-frontier.json",
+      "relationship": "Credited read-dependency frontier: absorbBlocks at rate 136, universally over step, state and depth, depends on a reader exactly at the 17 lane offsets per block. That is a dependency-set iff for the absorbing phase; here the pre-final pad10*1 state itself, under a shared whole-block prefix, has an exact last-block fiber iff, plus pad-byte involution/composition and capacity invariance at every rate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/two-block-shared-prefix-digests.json",
+      "relationship": "Credited two-block shared-prefix digest circuit bound: joint AND-gate upper bound for digests sharing a 136-byte prefix. A circuit-cost sharing bound; here an exact state-level fiber characterization of when shared-prefix messages reach the same pre-final state, with no circuit model."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib defines Internal.absorbBlock, Internal.xorBlockByte, Internal.absorbBlocks and Internal.stateBeforeLastPermutation for FIPS 202 Algorithm 8 steps 1 to 6 and proves lane formulas for them. This result adds the exact last-block fiber, pad-byte involution/composition and capacity-invariance laws for those pinned declarations."
+    }
+  ],
+  "research_direction": "Keccak pad10*1 sponge: exact last-block fiber, pad-byte algebra and capacity invariance of the pre-final state",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard (sponge construction, section 4, Algorithm 8; pad10*1, section 5.1)",
+        "relationship": "Algorithm 8 absorbs each padded block by XOR into the rate part of the state before applying the permutation, leaving the capacity untouched; the exact fiber and capacity laws proved here are for that absorbing phase in pinned EthLib, at every rate and length.",
+        "priority_evidence": "Specification defines the absorbing XOR and padding only; no last-block fiber, pad-byte composition or capacity-invariance statement for stateBeforeLastPermutation.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-26: canonical credited 904 slugs (no last-block-fiber/sponge-fiber/common-prefix/statebeforelast slug), bricks titles no last-block absorb-fiber hit, repo code search slug/absorbBlock_eq_iff/xorBlockByte_compose/stateBefore_fiber/stateBefore_capacity 0, PR title searches for stateBeforeLastPermutation common prefix and xorBlockByte involutive compose 0; unrestricted multi-block absorption fiber set aside as false by counting, hence the shared-prefix last-block form."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-last-block-fiber-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-last-block-fiber-exact-frontier.json --lean. Imports EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Hash.Keccak.State, EthLib.Cryptography.Proofs.Hash.Keccak.State, Mathlib.Tactic.IntervalCases (pinned EthLib 212d502f Internal.absorbBlock/xorBlockByte/absorbBlocks/stateBeforeLastPermutation). Locally verified lean --trust=0 exit 0 with imports prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end; triviality audit 0/4 conjuncts closed by rfl/simp/decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the pad10*1 sponge last-block fiber target after the duplicate check and a counting argument set aside the unrestricted multi-block fiber, proved the pad-byte involution and composition, the shared-prefix last-block fiber of stateBeforeLastPermutation and capacity invariance, and locally verified the Lean proof anchored to pinned EthLib Internal.absorbBlock/xorBlockByte/absorbBlocks/stateBeforeLastPermutation."
+  },
+  "limitations": "Absorbing phase only, before the final permutation: the last-block fiber is stated under a shared whole-block prefix, since unrestricted multi-block absorption has collisions by counting; no statement about digest collisions after squeeze truncation, difference propagation through Keccak-f rounds, chi AND cost or squeeze output."
+}
